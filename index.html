@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="University Database Management System — interactive ERD implementation with entity management for universities, colleges, majors, courses, students, payments, and applications." />
+  <title>University Database Management System</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ───────── Sidebar Navigation ───────── -->
+  <nav id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-icon">🎓</div>
+      <h2>UniDB</h2>
+      <span class="subtitle">Database Manager</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#dashboard" class="nav-link active" data-section="dashboard"><span class="nav-icon">📊</span>Dashboard</a></li>
+      <li><a href="#university" class="nav-link" data-section="university"><span class="nav-icon">🏛️</span>University</a></li>
+      <li><a href="#college" class="nav-link" data-section="college"><span class="nav-icon">🏫</span>College</a></li>
+      <li><a href="#major" class="nav-link" data-section="major"><span class="nav-icon">📚</span>Major</a></li>
+      <li><a href="#course" class="nav-link" data-section="course"><span class="nav-icon">📖</span>Course</a></li>
+      <li><a href="#study-plan" class="nav-link" data-section="study-plan"><span class="nav-icon">📋</span>Study Plan</a></li>
+      <li><a href="#fee" class="nav-link" data-section="fee"><span class="nav-icon">💰</span>Fee</a></li>
+      <li><a href="#student" class="nav-link" data-section="student"><span class="nav-icon">🧑‍🎓</span>Student</a></li>
+      <li><a href="#application" class="nav-link" data-section="application"><span class="nav-icon">📝</span>Application</a></li>
+      <li><a href="#payment" class="nav-link" data-section="payment"><span class="nav-icon">💳</span>Payment</a></li>
+      <li><a href="#relationships" class="nav-link" data-section="relationships"><span class="nav-icon">🔗</span>Relationships</a></li>
+    </ul>
+  </nav>
+
+  <!-- ───────── Main Content ───────── -->
+  <main id="main-content">
+
+    <!-- Top Bar -->
+    <header id="topbar">
+      <button id="sidebar-toggle" aria-label="Toggle sidebar">☰</button>
+      <h1 id="page-title">Dashboard</h1>
+      <div class="topbar-right">
+        <span class="badge" id="record-count">0 Records</span>
+      </div>
+    </header>
+
+    <!-- ── Dashboard Section ── -->
+    <section id="dashboard" class="content-section active">
+      <div class="stats-grid">
+        <div class="stat-card" style="--accent: #6366f1">
+          <div class="stat-icon">🏛️</div>
+          <div class="stat-info"><span class="stat-number" id="stat-universities">0</span><span class="stat-label">Universities</span></div>
+        </div>
+        <div class="stat-card" style="--accent: #8b5cf6">
+          <div class="stat-icon">🏫</div>
+          <div class="stat-info"><span class="stat-number" id="stat-colleges">0</span><span class="stat-label">Colleges</span></div>
+        </div>
+        <div class="stat-card" style="--accent: #a78bfa">
+          <div class="stat-icon">📚</div>
+          <div class="stat-info"><span class="stat-number" id="stat-majors">0</span><span class="stat-label">Majors</span></div>
+        </div>
+        <div class="stat-card" style="--accent: #c084fc">
+          <div class="stat-icon">📖</div>
+          <div class="stat-info"><span class="stat-number" id="stat-courses">0</span><span class="stat-label">Courses</span></div>
+        </div>
+        <div class="stat-card" style="--accent: #e879f9">
+          <div class="stat-icon">🧑‍🎓</div>
+          <div class="stat-info"><span class="stat-number" id="stat-students">0</span><span class="stat-label">Students</span></div>
+        </div>
+        <div class="stat-card" style="--accent: #f472b6">
+          <div class="stat-icon">📝</div>
+          <div class="stat-info"><span class="stat-number" id="stat-applications">0</span><span class="stat-label">Applications</span></div>
+        </div>
+        <div class="stat-card" style="--accent: #fb923c">
+          <div class="stat-icon">💳</div>
+          <div class="stat-info"><span class="stat-number" id="stat-payments">0</span><span class="stat-label">Payments</span></div>
+        </div>
+        <div class="stat-card" style="--accent: #34d399">
+          <div class="stat-icon">💰</div>
+          <div class="stat-info"><span class="stat-number" id="stat-fees">0</span><span class="stat-label">Fee Records</span></div>
+        </div>
+      </div>
+
+      <!-- ERD Overview -->
+      <div class="card erd-overview">
+        <h2>Entity Relationship Overview</h2>
+        <div class="erd-visual" id="erd-visual">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ── University Section ── -->
+    <section id="university" class="content-section">
+      <div class="section-header">
+        <h2>🏛️ University</h2>
+        <button class="btn btn-primary" onclick="toggleForm('university-form')">+ Add University</button>
+      </div>
+      <div class="card form-card hidden" id="university-form">
+        <h3>Add New University</h3>
+        <form onsubmit="addRecord(event, 'university')">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="uni-name">Name *</label>
+              <input type="text" id="uni-name" name="Name" required />
+            </div>
+            <div class="form-group">
+              <label for="uni-type">Type</label>
+              <select id="uni-type" name="Type">
+                <option value="Public">Public</option>
+                <option value="Private">Private</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="uni-location">Location</label>
+              <input type="text" id="uni-location" name="Location" />
+            </div>
+            <div class="form-group">
+              <label for="uni-email">Email</label>
+              <input type="email" id="uni-email" name="Email" />
+            </div>
+            <div class="form-group">
+              <label for="uni-phone">Phone</label>
+              <input type="text" id="uni-phone" name="Phone" />
+            </div>
+            <div class="form-group">
+              <label for="uni-website">Website</label>
+              <input type="url" id="uni-website" name="Website" />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="button" class="btn btn-ghost" onclick="toggleForm('university-form')">Cancel</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <div class="table-wrapper">
+          <table id="university-table">
+            <thead>
+              <tr>
+                <th>University_ID</th>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Location</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Website</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── College Section ── -->
+    <section id="college" class="content-section">
+      <div class="section-header">
+        <h2>🏫 College</h2>
+        <button class="btn btn-primary" onclick="toggleForm('college-form')">+ Add College</button>
+      </div>
+      <div class="card form-card hidden" id="college-form">
+        <h3>Add New College</h3>
+        <form onsubmit="addRecord(event, 'college')">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="col-name">Name *</label>
+              <input type="text" id="col-name" name="Name" required />
+            </div>
+            <div class="form-group">
+              <label for="col-uni">University (FK) *</label>
+              <select id="col-uni" name="Uni_ID" required></select>
+            </div>
+            <div class="form-group full-width">
+              <label for="col-desc">Description</label>
+              <textarea id="col-desc" name="Description" rows="2"></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="button" class="btn btn-ghost" onclick="toggleForm('college-form')">Cancel</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <div class="table-wrapper">
+          <table id="college-table">
+            <thead>
+              <tr>
+                <th>College_ID</th>
+                <th>Name</th>
+                <th>Uni_ID</th>
+                <th>University</th>
+                <th>Description</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Major Section ── -->
+    <section id="major" class="content-section">
+      <div class="section-header">
+        <h2>📚 Major</h2>
+        <button class="btn btn-primary" onclick="toggleForm('major-form')">+ Add Major</button>
+      </div>
+      <div class="card form-card hidden" id="major-form">
+        <h3>Add New Major</h3>
+        <form onsubmit="addRecord(event, 'major')">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="maj-name">Name *</label>
+              <input type="text" id="maj-name" name="Name" required />
+            </div>
+            <div class="form-group">
+              <label for="maj-college">College (FK) *</label>
+              <select id="maj-college" name="College_ID" required></select>
+            </div>
+            <div class="form-group">
+              <label for="maj-degree">Degree Type</label>
+              <select id="maj-degree" name="Degree_Type">
+                <option value="Bachelor">Bachelor</option>
+                <option value="Master">Master</option>
+                <option value="PhD">PhD</option>
+                <option value="Diploma">Diploma</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="maj-duration">Duration (Years)</label>
+              <input type="number" id="maj-duration" name="Duration_Years" min="1" max="8" value="4" />
+            </div>
+            <div class="form-group full-width">
+              <label for="maj-desc">Description</label>
+              <textarea id="maj-desc" name="Description" rows="2"></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="button" class="btn btn-ghost" onclick="toggleForm('major-form')">Cancel</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <div class="table-wrapper">
+          <table id="major-table">
+            <thead>
+              <tr>
+                <th>Major_ID</th>
+                <th>Name</th>
+                <th>College_ID</th>
+                <th>College</th>
+                <th>Degree_Type</th>
+                <th>Duration_Years</th>
+                <th>Description</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Course Section ── -->
+    <section id="course" class="content-section">
+      <div class="section-header">
+        <h2>📖 Course</h2>
+        <button class="btn btn-primary" onclick="toggleForm('course-form')">+ Add Course</button>
+      </div>
+      <div class="card form-card hidden" id="course-form">
+        <h3>Add New Course</h3>
+        <form onsubmit="addRecord(event, 'course')">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="crs-name">Course Name *</label>
+              <input type="text" id="crs-name" name="Course_Name" required />
+            </div>
+            <div class="form-group">
+              <label for="crs-major">Major (FK) *</label>
+              <select id="crs-major" name="Major_ID" required></select>
+            </div>
+            <div class="form-group">
+              <label for="crs-credits">Credit Hours</label>
+              <input type="number" id="crs-credits" name="Credit_Hours" min="1" max="6" value="3" />
+            </div>
+            <div class="form-group">
+              <label for="crs-level">Level</label>
+              <select id="crs-level" name="Level">
+                <option value="1">Level 1</option>
+                <option value="2">Level 2</option>
+                <option value="3">Level 3</option>
+                <option value="4">Level 4</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="crs-prereq">Prerequisite</label>
+              <input type="text" id="crs-prereq" name="Prerequisite" />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="button" class="btn btn-ghost" onclick="toggleForm('course-form')">Cancel</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <div class="table-wrapper">
+          <table id="course-table">
+            <thead>
+              <tr>
+                <th>Course_ID</th>
+                <th>Course_Name</th>
+                <th>Major_ID</th>
+                <th>Major</th>
+                <th>Credit_Hours</th>
+                <th>Level</th>
+                <th>Prerequisite</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Study Plan Section ── -->
+    <section id="study-plan" class="content-section">
+      <div class="section-header">
+        <h2>📋 Study Plan</h2>
+        <button class="btn btn-primary" onclick="toggleForm('studyplan-form')">+ Add Study Plan</button>
+      </div>
+      <div class="card form-card hidden" id="studyplan-form">
+        <h3>Add New Study Plan</h3>
+        <form onsubmit="addRecord(event, 'studyPlan')">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="sp-name">Plan Name *</label>
+              <input type="text" id="sp-name" name="Plan_Name" required />
+            </div>
+            <div class="form-group">
+              <label for="sp-major">Major (FK) *</label>
+              <select id="sp-major" name="Major_ID" required></select>
+            </div>
+            <div class="form-group">
+              <label for="sp-year">Academic Year</label>
+              <input type="text" id="sp-year" name="Academic_Year" placeholder="e.g. 2025/2026" />
+            </div>
+            <div class="form-group">
+              <label for="sp-credits">Total Credit Hours</label>
+              <input type="number" id="sp-credits" name="Total_Credit_Hours" min="30" max="200" value="132" />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="button" class="btn btn-ghost" onclick="toggleForm('studyplan-form')">Cancel</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <div class="table-wrapper">
+          <table id="studyplan-table">
+            <thead>
+              <tr>
+                <th>Plan_ID</th>
+                <th>Plan_Name</th>
+                <th>Major_ID</th>
+                <th>Major</th>
+                <th>Academic_Year</th>
+                <th>Total_Credit_Hours</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Fee Section ── -->
+    <section id="fee" class="content-section">
+      <div class="section-header">
+        <h2>💰 Fee</h2>
+        <button class="btn btn-primary" onclick="toggleForm('fee-form')">+ Add Fee</button>
+      </div>
+      <div class="card form-card hidden" id="fee-form">
+        <h3>Add New Fee Record</h3>
+        <form onsubmit="addRecord(event, 'fee')">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="fee-major">Major (FK) *</label>
+              <select id="fee-major" name="Major_ID" required></select>
+            </div>
+            <div class="form-group">
+              <label for="fee-reg">Registration Fee</label>
+              <input type="number" id="fee-reg" name="Registration_Fee" min="0" step="0.01" />
+            </div>
+            <div class="form-group">
+              <label for="fee-tuition">Tuition Fee</label>
+              <input type="number" id="fee-tuition" name="Tuition_Fee" min="0" step="0.01" />
+            </div>
+            <div class="form-group">
+              <label for="fee-other">Other Fees</label>
+              <input type="number" id="fee-other" name="Other_Fees" min="0" step="0.01" />
+            </div>
+            <div class="form-group">
+              <label for="fee-year">Academic Year</label>
+              <input type="text" id="fee-year" name="Academic_Year" placeholder="e.g. 2025/2026" />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="button" class="btn btn-ghost" onclick="toggleForm('fee-form')">Cancel</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <div class="table-wrapper">
+          <table id="fee-table">
+            <thead>
+              <tr>
+                <th>Fee_ID</th>
+                <th>Major_ID</th>
+                <th>Major</th>
+                <th>Registration_Fee</th>
+                <th>Tuition_Fee</th>
+                <th>Other_Fees</th>
+                <th>Academic_Year</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Student Section ── -->
+    <section id="student" class="content-section">
+      <div class="section-header">
+        <h2>🧑‍🎓 Student</h2>
+        <button class="btn btn-primary" onclick="toggleForm('student-form')">+ Add Student</button>
+      </div>
+      <div class="card form-card hidden" id="student-form">
+        <h3>Add New Student</h3>
+        <form onsubmit="addRecord(event, 'student')">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="stu-fname">First Name *</label>
+              <input type="text" id="stu-fname" name="First_Name" required />
+            </div>
+            <div class="form-group">
+              <label for="stu-lname">Last Name *</label>
+              <input type="text" id="stu-lname" name="Last_Name" required />
+            </div>
+            <div class="form-group">
+              <label for="stu-gender">Gender</label>
+              <select id="stu-gender" name="Gender">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="stu-email">Email *</label>
+              <input type="email" id="stu-email" name="Email" required />
+            </div>
+            <div class="form-group">
+              <label for="stu-phone">Phone</label>
+              <input type="text" id="stu-phone" name="Phone" />
+            </div>
+            <div class="form-group">
+              <label for="stu-address">Address</label>
+              <input type="text" id="stu-address" name="Address" />
+            </div>
+            <div class="form-group">
+              <label for="stu-password">Password *</label>
+              <input type="password" id="stu-password" name="Password" required />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="button" class="btn btn-ghost" onclick="toggleForm('student-form')">Cancel</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <div class="table-wrapper">
+          <table id="student-table">
+            <thead>
+              <tr>
+                <th>Student_ID</th>
+                <th>First_Name</th>
+                <th>Last_Name</th>
+                <th>Gender</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Address</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Application Section ── -->
+    <section id="application" class="content-section">
+      <div class="section-header">
+        <h2>📝 Application</h2>
+        <button class="btn btn-primary" onclick="toggleForm('application-form')">+ Add Application</button>
+      </div>
+      <div class="card form-card hidden" id="application-form">
+        <h3>Submit New Application</h3>
+        <form onsubmit="addRecord(event, 'application')">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="app-student">Student (FK) *</label>
+              <select id="app-student" name="Student_ID" required></select>
+            </div>
+            <div class="form-group">
+              <label for="app-major">Major (FK) *</label>
+              <select id="app-major" name="Major_ID" required></select>
+            </div>
+            <div class="form-group">
+              <label for="app-date">Application Date</label>
+              <input type="date" id="app-date" name="Application_Date" />
+            </div>
+            <div class="form-group">
+              <label for="app-status">Status</label>
+              <select id="app-status" name="Status">
+                <option value="Pending">Pending</option>
+                <option value="Accepted">Accepted</option>
+                <option value="Rejected">Rejected</option>
+                <option value="Under Review">Under Review</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="app-gpa">GPA</label>
+              <input type="number" id="app-gpa" name="GPA" min="0" max="4" step="0.01" />
+            </div>
+            <div class="form-group">
+              <label for="app-hs">High School Score</label>
+              <input type="number" id="app-hs" name="High_School_Score" min="0" max="100" step="0.1" />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="button" class="btn btn-ghost" onclick="toggleForm('application-form')">Cancel</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <div class="table-wrapper">
+          <table id="application-table">
+            <thead>
+              <tr>
+                <th>Application_ID</th>
+                <th>Student_ID</th>
+                <th>Student</th>
+                <th>Major_ID</th>
+                <th>Major</th>
+                <th>Application_Date</th>
+                <th>Status</th>
+                <th>GPA</th>
+                <th>High_School_Score</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Payment Section ── -->
+    <section id="payment" class="content-section">
+      <div class="section-header">
+        <h2>💳 Payment</h2>
+        <button class="btn btn-primary" onclick="toggleForm('payment-form')">+ Add Payment</button>
+      </div>
+      <div class="card form-card hidden" id="payment-form">
+        <h3>Record New Payment</h3>
+        <form onsubmit="addRecord(event, 'payment')">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="pay-student">Student (FK) *</label>
+              <select id="pay-student" name="Student_ID" required></select>
+            </div>
+            <div class="form-group">
+              <label for="pay-amount">Amount *</label>
+              <input type="number" id="pay-amount" name="Amount" min="0" step="0.01" required />
+            </div>
+            <div class="form-group">
+              <label for="pay-date">Payment Date</label>
+              <input type="date" id="pay-date" name="Payment_Date" />
+            </div>
+            <div class="form-group">
+              <label for="pay-method">Payment Method</label>
+              <select id="pay-method" name="Payment_Method">
+                <option value="Cash">Cash</option>
+                <option value="Credit Card">Credit Card</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="Online">Online</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="pay-status">Payment Status</label>
+              <select id="pay-status" name="Payment_Status">
+                <option value="Completed">Completed</option>
+                <option value="Pending">Pending</option>
+                <option value="Failed">Failed</option>
+                <option value="Refunded">Refunded</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="pay-invoice">Invoice ID</label>
+              <input type="text" id="pay-invoice" name="Invoice_ID" />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="button" class="btn btn-ghost" onclick="toggleForm('payment-form')">Cancel</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <div class="table-wrapper">
+          <table id="payment-table">
+            <thead>
+              <tr>
+                <th>Payment_ID</th>
+                <th>Student_ID</th>
+                <th>Student</th>
+                <th>Amount</th>
+                <th>Payment_Date</th>
+                <th>Payment_Method</th>
+                <th>Payment_Status</th>
+                <th>Invoice_ID</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Relationships Section ── -->
+    <section id="relationships" class="content-section">
+      <div class="section-header">
+        <h2>🔗 Entity Relationships</h2>
+      </div>
+      <div class="relationships-grid" id="relationships-grid">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
